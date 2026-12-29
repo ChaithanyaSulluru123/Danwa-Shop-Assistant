@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danwa | Shop Assistant</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: "Segoe UI", Arial, sans-serif;background: #f3f7f5;min-height: 100vh;
+    display: flex;justify-content: center;align-items: center;padding: 20px;color: #183b3b;
+}
+.chat-container {
+    width: 100%;max-width: 1000px;height: 90vh;max-height: 850px;min-height: 550px;
+    background: white;border-radius: 22px;display: flex;flex-direction: column;
+    overflow: hidden;box-shadow: 0 12px 45px rgba(24,59,59,0.10);
+}
+.chat-header {
+    background: #21845f;color: white;padding: 20px 25px;display: flex;align-items: center;justify-content: space-between;
+}
+.header-left {
+    display: flex;align-items: center;gap: 13px;
+}
+.bot-avatar {
+    width: 48px;height: 48px;background: white;color: #21845f;border-radius: 50%;
+    display: flex;justify-content: center;align-items: center;font-size: 25px;
+}
+.header-info h2 {
+    font-size: 19px;
+}
+.header-info p {
+    font-size: 12px;
+    margin-top: 5px;
+}
+.online-dot {
+    display: inline-block;width: 8px;height: 8px;background: #8df5b3;border-radius: 50%;margin-right: 5px;
+}
+.clear-btn {
+    border: 1px solid rgba(255,255,255,0.6);background: transparent;color: white;
+    padding: 9px 14px;border-radius: 8px;cursor: pointer;
+}
+.clear-btn:hover {
+    background: rgba(255,255,255,0.15);
+}
+.chat-body {
+    flex: 1;padding: 25px;overflow-y: auto;background: #f9fbfa;scroll-behavior: smooth;
+}
+.welcome-section {
+    text-align: center;
+    padding: 25px 10px 30px;
+}
+.welcome-icon {
+    width: 75px;height: 75px;background: #e3f3eb;border-radius: 22px;margin: auto;
+    display: flex;align-items: center;justify-content: center;font-size: 36px;
+}
+.welcome-section h2 {
+    margin-top: 18px;
+    font-size: 24px;
+}
+.welcome-section p {
+    color: #71817b;margin-top: 8px;font-size: 14px;
+}
+.suggestion-title {
+    font-size: 13px;color: #74847d;margin-bottom: 12px;font-weight: 600;
+}
+.suggestions {
+    display: flex;flex-wrap: wrap;gap: 10px;margin-bottom: 25px;
+}
+.suggestion-btn {
+    background: white;border: 1px solid #dce9e1;color: #21845f;
+    padding: 11px 15px;border-radius: 20px;font-size: 13px;cursor: pointer;
+    transition: 0.2s;
+}
+.suggestion-btn:hover {
+    background: #e8f5ed;
+    border-color: #21845f;
+}
+.message-row {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 10px;
+    align-items: flex-end;
+    animation: fadeIn 0.25s ease;
+}
+.message-row.user {
+    justify-content: flex-end;
+}
+.message-avatar {
+    width: 34px;height: 34px;min-width: 34px;background: #e3f3eb;border-radius: 50%;
+    display: flex;align-items: center;justify-content: center;font-size: 17px;
+}
+.message-content {
+    max-width: 85%;
+    min-width: 0;
+}
+.message-bubble {
+    padding: 13px 16px;border-radius: 15px 15px 15px 4px;background: white;border: 1px solid #e8eeea;
+    color: #334d43;font-size: 14px;line-height: 1.7;white-space: pre-wrap;overflow-wrap: anywhere;
+}
+.user .message-bubble {
+    background: #21845f;
+    color: white;
+    border: none;
+    border-radius: 15px 15px 4px 15px;
+}
+.message-time {
+    font-size: 10px;
+    color: #9aa8a1;
+    margin-top: 5px;
+}
+.user .message-time {
+    text-align: right;
+}
+.results-container {
+    width: 100%;
+    min-width: 260px;
+    max-width: 650px;
+}
+.results-heading {
+    background: #e8f5ed;
+    border: 1px solid #d4eadc;
+    padding: 15px;
+    border-radius: 13px;
+    margin-bottom: 13px;
+}
+.results-heading h3 {
+    font-size: 16px;
+    color: #176c4c;
+}
+.results-heading p {
+    font-size: 12px;
+    color: #71817b;
+    margin-top: 5px;
+}
+.shop-card {
+    background: white;
+    border: 1px solid #e3ece6;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(24,59,59,0.04);
+    transition: 0.2s;
+}
+.shop-card:hover {
+    border-color: #8fc9a9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(24,59,59,0.08);
+}
+.shop-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+.shop-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #183b3b;
+}
+.shop-category {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #eef7f1;
+    color: #21845f;
+    font-size: 11px;
+    font-weight: 600;
+}
+.shop-rating {
+    background: #fff8e7;
+    color: #b77b13;
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.shop-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid #edf1ee;
+}
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #71817b;
+    font-size: 12px;
+}
+.detail-icon {
+    font-size: 16px;
+}
+.detail-value {
+    display: block;
+    color: #334d43;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 3px;
+}
+.results-footer {
+    text-align: center;
+    margin-top: 12px;
+}
+.show-more-btn {
+    border: 1px solid #21845f;
+    background: white;
+    color: #21845f;
+    padding: 9px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+.show-more-btn:hover {
+    background: #e8f5ed;
+}
+.typing-indicator {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.typing-bubble {
+    background: white;
+    border: 1px solid #e8eeea;
+    padding: 13px 17px;
+    border-radius: 15px;
+    display: flex;
+    gap: 5px;
+}
+.typing-bubble span {
+    width: 7px;
+    height: 7px;
+    background: #21845f;
+    border-radius: 50%;
+    animation: typing 1s infinite;
+}
+.typing-bubble span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+.typing-bubble span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    30% {
+        transform: translateY(-6px);
+        opacity: 1;
+    }
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.chat-footer {
+    padding: 18px 25px;
+    background: white;
+    border-top: 1px solid #edf1ee;
+}
+.input-wrapper {
+    display: flex;align-items: flex-end;gap: 12px;background: #f5f8f6;
+    border: 1px solid #dce8e0;border-radius: 15px;padding: 8px 10px 8px 16px;
+}
+.input-wrapper:focus-within {
+    border-color: #21845f;
+    box-shadow: 0 0 0 3px rgba(33,132,95,0.08);
+}
+#messageInput {
+    flex: 1;border: none;outline: none;background: transparent;resize: none;font-family: inherit;
+    font-size: 14px;padding: 9px 0;max-height: 100px;min-height: 38px;color: #183b3b;
+}
+#messageInput::placeholder {
+    color: #9aa8a1;
+}
+.send-btn {
+    width: 43px;height: 43px;border: none;border-radius: 12px;
+    background: #21845f;color: white;cursor: pointer;font-size: 19px;
+}
+.send-btn:hover {
+    background: #176c4c;
+}
+.send-btn:disabled {
+    background: #a8c6b7;cursor: not-allowed;
+}
+.footer-note {
+    text-align: center;color: #9aa8a1;font-size: 11px;margin-top: 11px;
+}
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+    .chat-container {
+        height: 100vh;
+        max-height: none;
+        min-height: 0;
+        border-radius: 0;
+    }
+    .chat-header {
+        padding: 15px;
+    }
+    .chat-body {
+        padding: 16px;
+    }
+    .chat-footer {
+        padding: 13px;
+    }
+    .message-content {
+        max-width: 90%;
+    }
+    .welcome-section h2 {
+        font-size: 21px;
+    }
+    .clear-btn {
+        padding: 8px;
+        font-size: 12px;
+    }
+    .shop-details {
+        gap: 10px;
+    }
+    .results-container {
+        min-width: 0;
+    }
+}
+</style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="header-left">
+            <div class="bot-avatar">🤖</div>
+            <div class="header-info">
+                <h2>Danwa Shop Assistant</h2>
+                <p>
+                    <span class="online-dot"></span>
+                    Online | Ready to help
+                </p>
+            </div>
+        </div>
+        <button class="clear-btn" onclick="clearChat()">
+            ↻ Clear Chat
+        </button>
+    </div>
+    <div class="chat-body" id="chatBody">
+        <div class="welcome-section" id="welcomeSection">
+            <div class="welcome-icon">🤖</div>
+            <h2>Hello! Welcome to Danwa</h2>
+            <p>
+                I can help you discover shops based on category,
+                distance, rating and availability.
+            </p>
+        </div>
+        <div id="suggestionSection">
+            <div class="suggestion-title">
+                ✨ Try asking me something
+            </div>
+            <div class="suggestions">
+                <button class="suggestion-btn"
+                    onclick="sendSuggestion('Show all shops')">
+                    🏪 Show all shops
+                </button>
+                <button class="suggestion-btn"
+                    onclick="sendSuggestion('Find the highest-rated salon')">
+                    ⭐ Highest-rated salon
+                </button>
+                <button class="suggestion-btn"
+                    onclick="sendSuggestion('Show cake shops within 10 km')">
+                    🎂 Cake shops nearby
+                </button>
+                <button class="suggestion-btn"
+                    onclick="sendSuggestion('Find shops rated above 4.5')">
+                    🌟 Rating above 4.5
+                </button>
+                <button class="suggestion-btn"
+                    onclick="sendSuggestion('Which shops are open now?')">
+                    🟢 Open shops
+                </button>
+                <button class="suggestion-btn"
+                    onclick="sendSuggestion('Find the nearest grocery shop')">
+                    🛒 Nearest grocery
+                </button>
+            </div>
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="message-avatar">🤖</div>
+            <div class="typing-bubble">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+    <div class="chat-footer">
+        <div class="input-wrapper">
+            <textarea
+                id="messageInput"
+                placeholder="Ask me anything about shops..."
+                rows="1"
+                onkeydown="handleKeyPress(event)"
+                oninput="resizeInput(this)"
+            ></textarea>
+            <button
+                class="send-btn"
+                id="sendBtn"
+                onclick="sendMessage()"
+                title="Send message">
+                ➤
+            </button>
+        </div>
+        <div class="footer-note">
+            Powered by Python, Django and spaCy
+        </div>
+    </div>
+</div>
+<script>
+const chatBody = document.getElementById("chatBody");
+const messageInput = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const typingIndicator = document.getElementById("typingIndicator");
+let isSending = false;
+function getCurrentTime() {
+    return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+function scrollToBottom() {
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+function addUserMessage(message) {
+    const row = document.createElement("div");
+    row.className = "message-row user";
+    const content = document.createElement("div");
+    content.className = "message-content";
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    bubble.textContent = message;
+    const time = document.createElement("div");
+    time.className = "message-time";
+    time.textContent = getCurrentTime();
+    content.appendChild(bubble);
+    content.appendChild(time);
+    row.appendChild(content);
+    chatBody.insertBefore(row, typingIndicator);
+    scrollToBottom();
+}
+function addBotMessage(message) {
+    const row = document.createElement("div");
+    row.className = "message-row bot";
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = "🤖";
+    const content = document.createElement("div");
+    content.className = "message-content";
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    bubble.textContent = message;
+    const time = document.createElement("div");
+    time.className = "message-time";
+    time.textContent = getCurrentTime();
+    content.appendChild(bubble);
+    content.appendChild(time);
+    row.appendChild(avatar);
+    row.appendChild(content);
+    chatBody.insertBefore(row, typingIndicator);
+    scrollToBottom();
+}
+function parseShopResults(responseText) {
+    const blocks = responseText.split(/(?=Shop:\s*)/i);
+    const shops = [];
+    blocks.forEach(block => {
+        const name = block.match(/Shop:\s*(.+)/i);
+        const category = block.match(/Category:\s*(.+)/i);
+        const distance = block.match(/Distance:\s*([\d.]+)\s*km/i);
+        const rating = block.match(/Rating:\s*([\d.]+)/i);
+        const opening = block.match(/Opening:\s*(.+)/i);
+        const closing = block.match(/Closing:\s*(.+)/i);
+        if (name && category && distance && rating) {
+            shops.push({
+                name: name[1].trim(),
+                category: category[1].trim(),
+                distance: distance[1].trim(),
+                rating: rating[1].trim(),
+                opening: opening ? opening[1].trim() : "Not available",
+                closing: closing ? closing[1].trim() : "Not available"
+            });
+        }
+    });
+    return shops;
+}
+function createShopCard(shop, index) {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    const top = document.createElement("div");
+    top.className = "shop-card-top";
+    const nameSection = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "shop-name";
+    name.textContent = (index + 1) + ". " + shop.name;
+    const category = document.createElement("span");
+    category.className = "shop-category";
+    category.textContent = shop.category;
+    nameSection.appendChild(name);
+    nameSection.appendChild(category);
+    const rating = document.createElement("div");
+    rating.className = "shop-rating";
+    rating.textContent = "⭐ " + shop.rating + "/5";
+    top.appendChild(nameSection);
+    top.appendChild(rating);
+    const details = document.createElement("div");
+    details.className = "shop-details";
+    details.appendChild(
+        createDetail("📍", "Distance", shop.distance + " km")
+    );
+    details.appendChild(
+        createDetail("🕒", "Opening", shop.opening)
+    );
+    details.appendChild(
+        createDetail("🌙", "Closing", shop.closing)
+    );
+    details.appendChild(
+        createDetail("⭐", "Customer rating", shop.rating + " / 5")
+    );
+    card.appendChild(top);
+    card.appendChild(details);
+    return card;
+}
+function createDetail(icon, label, value) {
+    const item = document.createElement("div");
+    item.className = "detail-item";
+    const iconElement = document.createElement("span");
+    iconElement.className = "detail-icon";
+    iconElement.textContent = icon;
+    const textSection = document.createElement("div");
+    const labelElement = document.createElement("div");
+    labelElement.textContent = label;
+    const valueElement = document.createElement("span");
+    valueElement.className = "detail-value";
+    valueElement.textContent = value;
+    textSection.appendChild(labelElement);
+    textSection.appendChild(valueElement);
+    item.appendChild(iconElement);
+    item.appendChild(textSection);
+    return item;
+}
+function displayShopResults(responseText) {
+    const shops = parseShopResults(responseText);
+    if (shops.length === 0) {
+        addBotMessage(responseText);
+        return;
+    }
+    const row = document.createElement("div");
+    row.className = "message-row bot";
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = "🤖";
+    const content = document.createElement("div");
+    content.className = "message-content";
+    const container = document.createElement("div");
+    container.className = "results-container";
+    const heading = document.createElement("div");
+    heading.className = "results-heading";
+    const title = document.createElement("h3");
+    title.textContent = "🏪 Shops Found";
+    const subtitle = document.createElement("p");
+    subtitle.textContent = shops.length + " matching shop(s) found";
+    heading.appendChild(title);
+    heading.appendChild(subtitle);
+    container.appendChild(heading);
+    const cardsContainer = document.createElement("div");
+    shops.forEach((shop, index) => {
+        const card = createShopCard(shop, index);
+        cardsContainer.appendChild(card);
+        if (index >= 5) {
+            card.style.display = "none";
+        }
+    });
+    container.appendChild(cardsContainer);
+    if (shops.length > 5) {
+        const footer = document.createElement("div");
+        footer.className = "results-footer";
+        const button = document.createElement("button");
+        button.className = "show-more-btn";
+        button.textContent = "Show More ↓";
+        let expanded = false;
+        button.addEventListener("click", function() {
+            expanded = !expanded;
+            const cards = cardsContainer.children;
+            for (let i = 0; i < cards.length; i++) {
+                if (i >= 5) {
+                    cards[i].style.display = expanded ? "block" : "none";
+                }
+            }
+            button.textContent = expanded
+                ? "Show Less ↑"
+                : "Show More ↓";
+            if (expanded) {
+                scrollToBottom();
+            }
+        });
+        footer.appendChild(button);
+        container.appendChild(footer);
+    }
+    const time = document.createElement("div");
+    time.className = "message-time";
+    time.textContent = getCurrentTime();
+    content.appendChild(container);
+    content.appendChild(time);
+    row.appendChild(avatar);
+    row.appendChild(content);
+    chatBody.insertBefore(row, typingIndicator);
+    scrollToBottom();
+}
+function showTyping() {
+    typingIndicator.style.display = "flex";
+    scrollToBottom();
+}
+function hideTyping() {
+    typingIndicator.style.display = "none";
+}
+async function sendMessage() {
+    const message = messageInput.value.trim();
+    if (!message || isSending) {
+        return;
+    }
+    isSending = true;
+    sendBtn.disabled = true;
+    document.getElementById("welcomeSection").style.display = "none";
+    document.getElementById("suggestionSection").style.display = "none";
+    addUserMessage(message);
+    messageInput.value = "";
+    resizeInput(messageInput);
+    showTyping();
+    try {
+        const response = await fetch("/api/chat/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+        const data = await response.json();
+        hideTyping();
+        if (!response.ok) {
+            addBotMessage(
+                data.error || "Something went wrong. Please try again."
+            );
+        } else if (data.success) {
+            displayShopResults(data.response);
+        } else {
+            addBotMessage(
+                data.error || "I couldn't process your question."
+            );
+        }
+    } catch (error) {
+        hideTyping();
+        addBotMessage(
+            "Unable to connect to the server. Please check your connection and try again."
+        );
+    } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        messageInput.focus();
+    }
+}
+function sendSuggestion(message) {
+    if (isSending) return;
+    messageInput.value = message;
+    sendMessage();
+}
+function handleKeyPress(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+function resizeInput(element) {
+    element.style.height = "38px";
+    element.style.height =
+        Math.min(element.scrollHeight, 100) + "px";
+}
+function clearChat() {
+    if (isSending) return;
+    const confirmed = confirm(
+        "Do you want to clear this conversation?"
+    );
+    if (!confirmed) return;
+    const messages = chatBody.querySelectorAll(".message-row");
+    messages.forEach(message => message.remove());
+    document.getElementById("welcomeSection").style.display = "block";
+    document.getElementById("suggestionSection").style.display = "block";
+    messageInput.value = "";
+    resizeInput(messageInput);
+    scrollToBottom();
+}
+window.addEventListener("load", () => {
+    messageInput.focus();
+});
+</script>
+</body>
+</html>

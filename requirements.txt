@@ -1,0 +1,5 @@
+Django
+djangorestframework
+psycopg[binary]
+spacy
+python-dotenv
